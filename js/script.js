@@ -29,37 +29,101 @@ $(document).ready(function() {
 }); 
 
 //Search Page Code
-var searchTimer = null;
-var searchCounter = 0;
+var cartoons = [];
+function fetchCartoons() {
+    fetch("getCartoons.php")
+    .then(response => response.json())
+    .then(data => {
+        cartoons = data;
+        console.log("Cartoons array:", cartoons);
+    })
+    .catch(error => console.error("yufol: ", error));
+}
 
-function showHint(text) {
-    var out = document.getElementById("txtHint");
-    text = text.trim();
 
-    if (text.length === 0) {
-        out.innerHTML = "";
+
+fetchCartoons();
+
+var list_cartoons = []; 
+ function showHint(substring) {
+    console.log("WORK");
+    list_cartoons = cartoons.filter(element => (element.toLowerCase()).includes(substring.toLowerCase()));
+    html_string = "";
+    if(list_cartoons.length == 1){
+        showHintInfo(list_cartoons[0]);
+    } else{
+         list_cartoons.forEach(element => {
+        html_string = html_string + "<img src='bootstrap/images/"+ element+".png' height = '300px' class = 'hover-pointer' onclick=\"showHintInfo('" + element + "')\";>" + element + "</span> | ";
+            }); 
+    }
+    document.getElementById("txtHint").innerHTML = html_string;
+}
+
+function showHintInfo(str) {
+    const hintElement = document.getElementById("txtHint");
+
+    if(str.length === 0) {
+        hintElement.innerHTML = ""; 
         return;
     }
 
-    // wait until the person pauses typing so we don't send a request per keystroke
-    clearTimeout(searchTimer);
-    searchTimer = setTimeout(function () {
-        var myRequest = ++searchCounter;
+    fetch(`getSearch.php?q=${str}`)
+    .then(response => {
+        if(!response.ok) {
+            throw new Error(`HTTP error!: ${response.status}`);
+        }
+        return response.text();
+    })
+    .then(data => {
+        hintElement.innerHTML = data;
+    })
 
-        fetch("getSearch.php?q=" + encodeURIComponent(text))
-            .then(function (response) {
-                if (!response.ok) throw new Error("HTTP error: " + response.status);
-                return response.text();
+    .catch(error => {
+        console.error("iube", error);
+        hintElement.innerHTML = "Error loading hint.";})
+    }
+
+     //Image selecting for avatar
+let showModalImages = () => {
+   let modal = document.getElementById("image_modal");
+   modal.style.display = "block"; 
+   document.getElementById("backdrop").style.display = "block";
+
+   modal_header = 
+   '<img src="db_images/avatar.jpg" alt="tst avatar" width="100px"><br>CHOOSE AVATAR' + 
+   '<span class="close cursor" onclick="closeImageModal()">&times;</span><br><div class="modal-content">';
+
+   modal_content = '<div class="image_grid" id="imageGrid"></div>';
+   modal.innerHTML = modal_header + modal_content;
+   const imageGrid = document.getElementById("imageGrid");
+
+   
+//Fetch images from a php script
+fetch("getImages.php")
+  .then(response => response.json())
+  .then(data => {
+    console.log("SCRIPT.JS HAS LOADED");
+    data.forEach((image, index) => {
+        const imageDiv = document.createElement("div");
+        const img = document.createElement("img");
+        img.src = "db_images/" + image;
+
+        img.onclick = function() {
+            console.log("SCRIPT.JS HAS LOADED");
+            fetch("set_avatar_cookie.php?avatar=" + encodeURIComponent(image))
+            .then(response => response.text())
+            .then(data => {
+                document.getElementById("avatarimage").innerHTML = data;
             })
-            .then(function (html) {
-                // ignore slow answers from older searches
-                if (myRequest === searchCounter) out.innerHTML = html;
-            })
-            .catch(function (error) {
-                console.error("Search error:", error);
-                out.innerHTML = "<p>Error loading results.</p>";
-            });
-    }, 250);
+            .catch(error => console.error("Error: ", error));
+        };
+    imageDiv.appendChild(img);
+    imageGrid.appendChild(imageDiv);    
+
+    });
+  })
+  .catch(error => console.error("Error fetching image data:", error));
+
 }
      //Image selecting for avatar
 let showModalImages = () => {
