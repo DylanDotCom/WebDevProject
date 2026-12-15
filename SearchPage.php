@@ -3,10 +3,11 @@
    <head>
    <meta charset="utf-8">
       <title>Search</title>
+      <script type="text/javascript" src="https://ajax.googleapis.com/ajax/libs/jquery/2.1.3/jquery.min.js"></script>
         <link href="bootstrap/css/bootstrap.css" rel="stylesheet">
         <script src="bootstrap/js/bootstrap.js"></script>
-        <script src="js/script.js"></script>
-        <script type="text/javascript" src="https://ajax.googleapis.com/ajax/libs/jquery/2.1.3/jquery.min.js"></script>
+
+    
          <link href="css/styles.css" rel="stylesheet">
 
         <!-- our own styles -->
@@ -48,8 +49,9 @@
 
 	   <div class="container"><p>Suggestions: </p></div>
        
-        <div id="txtHint" class="container"></div>
-	
+       <span id="txtHintInfo"></span></p>
+        <div id="txtHintOuter">
+        <span id="txtHint"></span>
         </main>
     <script type="text/javascript" src="js/script.js"></script>
 </body>
